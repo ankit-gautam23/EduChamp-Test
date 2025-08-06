@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduChamp Test | Online Assessment</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 25%, #6c5ce7 50%, #a29bfe 75%, #fd79a8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timer-display {
+            background: linear-gradient(45deg, #e17055, #d63031);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: none;
+            box-shadow: 0 4px 15px rgba(225, 112, 85, 0.3);
+        }
+        
+        .timer-warning {
+            background: #ff6b35 !important;
+            animation: pulse 1s infinite;
+        }
+        
+        .timer-critical {
+            background: #e74c3c !important;
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Main Content */
+        main {
+            margin-top: 80px;
+            padding: 2rem 0;
+        }
+        
+        .section {
+            display: none;
+            min-height: calc(100vh - 160px);
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        /* User Info Section */
+        .info-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+            margin: 2rem auto;
+            color: white;
+            text-align: center;
+        }
+        
+        .info-container h2 {
+            margin-bottom: 1rem;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .permission-container h2 {
+            margin-bottom: 1rem;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 184, 148, 0.4);
+            background: linear-gradient(45deg, #00cec9, #00b894);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Permission Section */
+        .permission-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 700px;
+            margin: 2rem auto;
+            color: white;
+            text-align: center;
+        }
+        
+        .camera-preview {
+            width: 300px;
+            height: 200px;
+            background: #000;
+            border-radius: 15px;
+            margin: 1rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #00b894;
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.2);
+        }
+        
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        
+        .permission-status {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid #ffc107;
+            color: #ffc107;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-granted {
+            background: rgba(0, 184, 148, 0.2);
+            border: 1px solid #00b894;
+            color: #00b894;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-denied {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+            color: #dc3545;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Test Section */
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            min-height: 600px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Camera Preview During Test */
+        .test-camera-preview {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            width: 200px;
+            height: 150px;
+            background: #000;
+            border-radius: 15px;
+            border: 3px solid #00b894;
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.3);
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+        }
+        
+        .test-camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        
+        .test-camera-preview .camera-status {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 184, 148, 0.9);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .test-camera-preview {
+                position: fixed;
+                top: 80px;
+                right: 10px;
+                width: 120px;
+                height: 90px;
+            }
+        }
+        
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .question-info {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .question-counter {
+            font-weight: 700;
+            color: #00b894;
+            font-size: 1.1rem;
+        }
+        
+        .subject-tag {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .question-container {
+            margin-bottom: 2rem;
+        }
+        
+        .question {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .question.active {
+            display: block;
+            border-color: #00b894;
+            background: rgba(0, 184, 148, 0.05);
+        }
+        
+        .question h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+        
+        .options {
+            list-style: none;
+            display: grid;
+            gap: 0.8rem;
+        }
+        
+        .options li {
+            margin: 0;
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+            background: white;
+        }
+        
+        .option-label:hover {
+            background: rgba(0, 184, 148, 0.1);
+            border-color: #00b894;
+        }
+        
+        .option-label.selected {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            border-color: #00b894;
+        }
+        
+        .options input[type="radio"] {
+            margin-right: 1rem;
+            transform: scale(1.2);
+        }
+        
+        .option-text {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        /* Navigation */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #eee;
+        }
+        
+        .nav-btn {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background: linear-gradient(45deg, #00cec9, #00b894);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.4);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .nav-btn.submit-btn {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+        }
+        
+        .nav-btn.submit-btn:hover {
+            background: linear-gradient(45deg, #00cec9, #00b894);
+        }
+        
+        /* Question Grid */
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .question-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            backdrop-filter: blur(5px);
+        }
+        
+        .question-number:hover {
+            background: rgba(0, 184, 148, 0.1);
+            border-color: #00b894;
+            transform: translateY(-2px);
+        }
+        
+        .question-number.current {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            border-color: #00b894;
+        }
+        
+        .question-number.answered {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            border-color: #00b894;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+        
+        /* Warning Messages */
+        .warning-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .warning-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .warning-content h3 {
+            color: #dc3545;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .test-header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            
+            .question-info {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .camera-preview {
+                width: 250px;
+                height: 150px;
+            }
+            
+            .question-grid {
+                grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            }
+            
+            .question-number {
+                width: 35px;
+                height: 35px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* Anti-cheat styles */
+        .fullscreen-warning {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, #e17055, #d63031);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            z-index: 10001;
+            display: none;
+            box-shadow: 0 8px 25px rgba(225, 112, 85, 0.4);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #00b894;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">EduChamp Test</div>
+                <div class="timer-display" id="mainTimer">60:00</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- User Information Section -->
+        <section id="userInfo" class="section active">
+            <div class="info-container">
+                <h2><i class="fas fa-user"></i> Test Registration</h2>
+                <p style="margin-bottom: 2rem; opacity: 0.9;">
+                    Please provide your details to begin the EduChamp test
+                </p>
+                
+                <form id="userForm">
+                    <div class="form-group">
+                        <label for="studentName">Full Name *</label>
+                        <input type="text" id="studentName" name="studentName" required 
+                               placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentEmail">Email Address *</label>
+                        <input type="email" id="studentEmail" name="studentEmail" required 
+                               placeholder="Enter your email address">
+                    </div>
+                    
+                                    <div style="background: rgba(0, 184, 148, 0.1); border: 1px solid #00b894; border-radius: 15px; padding: 1rem; margin: 1.5rem 0; backdrop-filter: blur(10px);">
+                    <h4 style="color: #ffffff; margin-bottom: 0.5rem; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);">⚠️ Important Instructions</h4>
+                        <ul style="text-align: left; font-size: 0.9rem; opacity: 0.9;">
+                            <li>Test duration: 60 minutes</li>
+                            <li>Total questions: 30 (Science & Mathematics)</li>
+                            <li>Camera and microphone monitoring required</li>
+                            <li>Do not switch tabs or minimize browser</li>
+                            <li>Ensure stable internet connection</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-arrow-right"></i> Continue to Permissions
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Permission Section -->
+        <section id="permissions" class="section">
+            <div class="permission-container">
+                <h2><i class="fas fa-shield-alt"></i> Test Security Setup</h2>
+                <p style="margin-bottom: 2rem; opacity: 0.9;">
+                    For test integrity, we need camera and microphone access
+                </p>
+                
+                <div class="camera-preview" id="cameraPreview">
+                    <i class="fas fa-camera" style="font-size: 2rem; color: #666;"></i>
+                    <video id="videoElement" autoplay muted style="display: none;"></video>
+                </div>
+                
+                <div id="permissionStatus" class="permission-status status-pending">
+                    <i class="fas fa-clock"></i> Waiting for camera and microphone permissions...
+                </div>
+                
+                <button id="requestPermissions" class="btn">
+                    <i class="fas fa-video"></i> Grant Camera & Microphone Access
+                </button>
+                
+                <button id="startTest" class="btn" style="display: none;">
+                    <i class="fas fa-play"></i> Start Test
+                </button>
+                
+                <div style="background: rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 1rem; margin-top: 2rem; font-size: 0.9rem; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);">
+                    <p><strong>Why do we need these permissions?</strong></p>
+                    <p>• Camera: To ensure test integrity and prevent cheating</p>
+                    <p>• Microphone: To monitor audio for suspicious activity</p>
+                    <p>• Your privacy is protected - recordings are only for exam security</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Test Section -->
+        <section id="testSection" class="section">
+            <div class="test-container">
+                <div class="test-header">
+                    <div class="question-info">
+                        <div class="question-counter">
+                            Question <span id="currentQuestion">1</span> of <span id="totalQuestions">30</span>
+                        </div>
+                        <div class="subject-tag" id="subjectTag">Science</div>
+                    </div>
+                </div>
+                
+                <div class="question-container">
+                    <form id="testForm">
+                        <!-- Questions will be generated by JavaScript -->
+                    </form>
+                </div>
+                
+                <div class="question-grid" id="questionGrid">
+                    <!-- Question numbers will be generated by JavaScript -->
+                </div>
+                
+                <div class="navigation">
+                    <button type="button" class="nav-btn" id="prevBtn" disabled>
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="button" class="nav-btn" id="nextBtn">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button type="button" class="nav-btn submit-btn" id="submitBtn" style="display: none;">
+                            <i class="fas fa-check"></i> Submit Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Warning Overlay -->
+    <div class="warning-overlay" id="warningOverlay">
+        <div class="warning-content">
+            <h3><i class="fas fa-exclamation-triangle"></i> Warning!</h3>
+            <p id="warningMessage">Suspicious activity detected.</p>
+            <button class="btn" onclick="closeWarning()">I Understand</button>
+        </div>
+    </div>
+
+    <!-- Fullscreen Warning -->
+    <div class="fullscreen-warning" id="fullscreenWarning">
+        <i class="fas fa-expand"></i> Please return to fullscreen mode
+    </div>
+    
+    <!-- Camera Preview During Test -->
+    <div class="test-camera-preview" id="testCameraPreview">
+        <div class="camera-status">📹 LIVE</div>
+        <video id="testCameraVideo" autoplay muted></video>
+    </div>
+
+    <script src="questions.js"></script>
+    <script>
+        // Global Variables
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let testStartTime;
+        let testDuration = 3600; // 60 minutes in seconds
+        let timeRemaining = testDuration;
+        let testTimer;
+        let stream;
+        let warningCount = 0;
+        let userName = '';
+        let userEmail = '';
+        let testQuestions = [];
+        
+        // Initialize questions for this test session
+        function initializeQuestions() {
+            // Get balanced questions (15 Science + 15 Math) for 500+ students
+            testQuestions = getBalancedQuestions();
+            console.log(`Test initialized with ${testQuestions.length} questions`);
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUserForm();
+            setupAntiCheat();
+        });
+        
+        // User form handling
+        function initializeUserForm() {
+            document.getElementById('userForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                userName = document.getElementById('studentName').value.trim();
+                userEmail = document.getElementById('studentEmail').value.trim();
+                
+                if (!userName || !userEmail) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+                
+                // Email validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(userEmail)) {
+                    alert('Please enter a valid email address');
+                    return;
+                }
+                
+                showSection('permissions');
+            });
+        }
+        
+        // Section navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+        
+        // Camera and microphone permissions
+        document.getElementById('requestPermissions').addEventListener('click', requestMediaPermissions);
+        
+        async function requestMediaPermissions() {
+            const statusDiv = document.getElementById('permissionStatus');
+            const videoElement = document.getElementById('videoElement');
+            const startBtn = document.getElementById('startTest');
+            
+            try {
+                statusDiv.textContent = 'Requesting permissions...';
+                statusDiv.className = 'permission-status status-pending';
+                
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: true
+                });
+                
+                videoElement.srcObject = stream;
+                videoElement.style.display = 'block';
+                document.querySelector('.camera-preview i').style.display = 'none';
+                
+                statusDiv.innerHTML = '<i class="fas fa-check"></i> Camera and microphone access granted';
+                statusDiv.className = 'permission-status status-granted';
+                
+                startBtn.style.display = 'inline-block';
+                document.getElementById('requestPermissions').style.display = 'none';
+                
+            } catch (error) {
+                console.error('Permission denied:', error);
+                statusDiv.innerHTML = '<i class="fas fa-times"></i> Permission denied. Please allow camera and microphone access to continue.';
+                statusDiv.className = 'permission-status status-denied';
+            }
+        }
+        
+        // Start test
+        document.getElementById('startTest').addEventListener('click', function() {
+            if (!stream) {
+                alert('Please grant camera and microphone permissions first');
+                return;
+            }
+            
+            // Request fullscreen
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log('Fullscreen not available');
+                });
+            }
+            
+            // Show camera preview during test
+            const testCameraPreview = document.getElementById('testCameraPreview');
+            const testCameraVideo = document.getElementById('testCameraVideo');
+            testCameraPreview.style.display = 'block';
+            
+            // Use the same video stream for test camera preview
+            if (stream) {
+                testCameraVideo.srcObject = stream;
+            }
+            
+            showSection('testSection');
+            initializeTest();
+        });
+        
+        // Initialize test
+        function initializeTest() {
+            testStartTime = new Date();
+            timeRemaining = testDuration;
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            
+            // Initialize questions for this test session
+            initializeQuestions();
+            
+            generateQuestions();
+            generateQuestionGrid();
+            displayQuestion();
+            startTimer();
+            
+            document.getElementById('mainTimer').style.display = 'block';
+            document.getElementById('totalQuestions').textContent = testQuestions.length;
+        }
+        
+        // Generate questions
+        function generateQuestions() {
+            const testForm = document.getElementById('testForm');
+            testForm.innerHTML = '';
+            
+            testQuestions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.id = `question-${index}`;
+                
+                questionDiv.innerHTML = `
+                    <h3>Q${index + 1}. ${question.question}</h3>
+                    <ul class="options">
+                        ${question.options.map((option, optIndex) => `
+                            <li>
+                                <label class="option-label" data-question="${index}" data-option="${optIndex}">
+                                    <input type="radio" name="question-${index}" value="${optIndex}">
+                                    <span class="option-text">${String.fromCharCode(65 + optIndex)}. ${option}</span>
+                                </label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+                
+                testForm.appendChild(questionDiv);
+                
+                // Add event listeners for option selection
+                questionDiv.querySelectorAll('.option-label').forEach(label => {
+                    label.addEventListener('click', function() {
+                        const questionIndex = parseInt(this.dataset.question);
+                        const optionIndex = parseInt(this.dataset.option);
+                        selectOption(questionIndex, optionIndex);
+                    });
+                });
+            });
+        }
+        
+        // Generate question grid
+        function generateQuestionGrid() {
+            const questionGrid = document.getElementById('questionGrid');
+            questionGrid.innerHTML = '';
+            
+            testQuestions.forEach((question, index) => {
+                const questionNumber = document.createElement('div');
+                questionNumber.className = 'question-number';
+                questionNumber.textContent = index + 1;
+                questionNumber.onclick = () => goToQuestion(index);
+                questionGrid.appendChild(questionNumber);
+            });
+        }
+        
+        // Display current question
+        function displayQuestion() {
+            // Hide all questions
+            document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+            
+            // Show current question
+            const currentQ = document.getElementById(`question-${currentQuestionIndex}`);
+            if (currentQ) {
+                currentQ.classList.add('active');
+            }
+            
+            // Update UI
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('subjectTag').textContent = testQuestions[currentQuestionIndex].subject;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (currentQuestionIndex === testQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+            
+            // Update question grid
+            updateQuestionGrid();
+            
+            // Restore previously selected answer
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                const radio = document.querySelector(`input[name="question-${currentQuestionIndex}"][value="${userAnswers[currentQuestionIndex]}"]`);
+                if (radio) {
+                    radio.checked = true;
+                    radio.closest('.option-label').classList.add('selected');
+                }
+            }
+        }
+        
+        // Select option
+        function selectOption(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex;
+            
+            // Update visual selection
+            const questionDiv = document.getElementById(`question-${questionIndex}`);
+            questionDiv.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('selected');
+            });
+            
+            const selectedLabel = questionDiv.querySelector(`[data-option="${optionIndex}"]`);
+            selectedLabel.classList.add('selected');
+            
+            // Check radio button
+            const radio = questionDiv.querySelector(`input[value="${optionIndex}"]`);
+            radio.checked = true;
+            
+            updateQuestionGrid();
+        }
+        
+        // Update question grid
+        function updateQuestionGrid() {
+            const questionNumbers = document.querySelectorAll('.question-number');
+            questionNumbers.forEach((num, index) => {
+                num.classList.remove('current', 'answered');
+                
+                if (index === currentQuestionIndex) {
+                    num.classList.add('current');
+                } else if (userAnswers[index] !== undefined) {
+                    num.classList.add('answered');
+                }
+            });
+        }
+        
+        // Navigation functions
+        function nextQuestion() {
+            if (currentQuestionIndex < testQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+        
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+        
+        function goToQuestion(index) {
+            currentQuestionIndex = index;
+            displayQuestion();
+        }
+        
+        // Event listeners for navigation
+        document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+        document.getElementById('prevBtn').addEventListener('click', previousQuestion);
+        document.getElementById('submitBtn').addEventListener('click', submitTest);
+        
+        // Timer functions
+        function startTimer() {
+            const timerDisplay = document.getElementById('mainTimer');
+            
+            testTimer = setInterval(function() {
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                
+                timerDisplay.textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Warning states
+                if (timeRemaining <= 300) { // 5 minutes
+                    timerDisplay.classList.add('timer-critical');
+                } else if (timeRemaining <= 600) { // 10 minutes
+                    timerDisplay.classList.add('timer-warning');
+                }
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(testTimer);
+                    autoSubmitTest();
+                    return;
+                }
+                
+                timeRemaining--;
+            }, 1000);
+        }
+        
+        // Submit test
+        function submitTest() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const totalQuestions = testQuestions.length;
+            
+            if (answeredCount < totalQuestions) {
+                const confirmSubmit = confirm(
+                    `You have answered ${answeredCount} out of ${totalQuestions} questions. ` +
+                    `Are you sure you want to submit the test?`
+                );
+                
+                if (!confirmSubmit) {
+                    return;
+                }
+            }
+            
+            clearInterval(testTimer);
+            
+            // Calculate score
+            let score = 0;
+            testQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                }
+            });
+            
+            // Prepare submission data
+            const submissionData = {
+                studentName: userName,
+                studentEmail: userEmail,
+                testStartTime: testStartTime,
+                testEndTime: new Date(),
+                timeSpent: testDuration - timeRemaining,
+                answers: userAnswers,
+                score: score,
+                totalQuestions: totalQuestions,
+                warningCount: warningCount
+            };
+            
+            // Hide camera preview when test is completed
+            document.getElementById('testCameraPreview').style.display = 'none';
+            
+            // Stop camera stream
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            // Exit fullscreen
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+            
+            console.log('Test Submission:', submissionData);
+            
+            // TODO: Send to Google Sheets
+            // sendTestResults(submissionData);
+            
+            // Show results
+            showTestResults(score, totalQuestions);
+        }
+        
+        // Auto submit when time expires
+        function autoSubmitTest() {
+            alert('Time is up! Your test will be submitted automatically.');
+            submitTest();
+        }
+        
+        // Show test results
+        function showTestResults(score, total) {
+            const percentage = ((score / total) * 100).toFixed(1);
+            
+            document.body.innerHTML = `
+                <div style="
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    min-height: 100vh;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                ">
+                    <div style="
+                        background: rgba(255, 255, 255, 0.1);
+                        backdrop-filter: blur(10px);
+                        border-radius: 20px;
+                        padding: 3rem;
+                        text-align: center;
+                        color: white;
+                        max-width: 500px;
+                        border: 1px solid rgba(255, 255, 255, 0.2);
+                    ">
+                        <i class="fas fa-check-circle" style="font-size: 4rem; color: #28a745; margin-bottom: 1rem;"></i>
+                        <h2 style="margin-bottom: 1rem; color: #ffffff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);">Test Completed Successfully!</h2>
+                        <div style="background: rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 2rem; margin: 2rem 0; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);">
+                            <h3 style="color: #ffffff; margin-bottom: 1rem; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);">Your Score</h3>
+                            <div style="font-size: 3rem; font-weight: 700; color: white; margin-bottom: 0.5rem;">
+                                ${score}/${total}
+                            </div>
+                            <div style="font-size: 1.5rem; color: #00b894;">
+                                ${percentage}%
+                            </div>
+                        </div>
+                        <p style="margin-bottom: 1rem;">
+                            Thank you, <strong>${userName}</strong>!
+                        </p>
+                        <p style="opacity: 0.9; margin-bottom: 2rem;">
+                            Your test has been submitted successfully. Results will be announced on August 20, 2025.
+                        </p>
+                        <div style="background: rgba(0, 184, 148, 0.1); border: 1px solid #00b894; border-radius: 15px; padding: 1rem; backdrop-filter: blur(10px);">
+                            <p style="color: #ffffff; font-weight: 600; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);">
+                                🏆 Prize Distribution: 1st: ₹5,000 | 2nd: ₹3,000 | 3rd: ₹1,000
+                            </p>
+                        </div>
+                        <button onclick="window.close()" style="
+                            background: linear-gradient(45deg, #00b894, #00cec9);
+                            color: white;
+                            padding: 1rem 2rem;
+                            border: none;
+                            border-radius: 50px;
+                            font-size: 1rem;
+                            font-weight: 700;
+                            cursor: pointer;
+                            margin-top: 2rem;
+                        ">
+                            Close Test
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Anti-cheat measures
+        function setupAntiCheat() {
+            // Disable right-click
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showWarning('Right-click is disabled during the test.');
+            });
+            
+            // Disable certain key combinations
+            document.addEventListener('keydown', function(e) {
+                // Disable F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+                if (e.keyCode === 123 || 
+                    (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) ||
+                    (e.ctrlKey && e.keyCode === 85)) {
+                    e.preventDefault();
+                    showWarning('Developer tools and shortcuts are disabled during the test.');
+                }
+                
+                // Disable Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+X
+                if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 86 || e.keyCode === 65 || e.keyCode === 88)) {
+                    e.preventDefault();
+                    showWarning('Copy/paste operations are disabled during the test.');
+                }
+                
+                // Disable Alt+Tab
+                if (e.altKey && e.keyCode === 9) {
+                    e.preventDefault();
+                    showWarning('Switching between applications is not allowed during the test.');
+                }
+            });
+            
+            // Detect tab/window changes
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden && document.getElementById('testSection').classList.contains('active')) {
+                    warningCount++;
+                    showWarning(`Warning ${warningCount}: Do not switch tabs or minimize the browser during the test.`);
+                    
+                    if (warningCount >= 3) {
+                        alert('Multiple violations detected. Test will be submitted automatically.');
+                        submitTest();
+                    }
+                }
+            });
+            
+            // Detect fullscreen exit
+            document.addEventListener('fullscreenchange', function() {
+                if (!document.fullscreenElement && document.getElementById('testSection').classList.contains('active')) {
+                    document.getElementById('fullscreenWarning').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('fullscreenWarning').style.display = 'none';
+                    }, 3000);
+                }
+            });
+            
+            // Prevent page refresh/back
+            window.addEventListener('beforeunload', function(e) {
+                if (document.getElementById('testSection').classList.contains('active')) {
+                    const confirmationMessage = 'Are you sure you want to leave? Your test progress will be lost.';
+                    e.returnValue = confirmationMessage;
+                    return confirmationMessage;
+                }
+            });
+            
+            // Detect if user tries to open developer tools
+            let devtools = {
+                open: false,
+                orientation: null
+            };
+            
+            setInterval(() => {
+                if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
+                    if (!devtools.open) {
+                        devtools.open = true;
+                        showWarning('Developer tools detected. This activity is being monitored.');
+                        warningCount++;
+                    }
+                } else {
+                    devtools.open = false;
+                }
+            }, 500);
+        }
+        
+        // Show warning overlay
+        function showWarning(message) {
+            document.getElementById('warningMessage').textContent = message;
+            document.getElementById('warningOverlay').style.display = 'flex';
+        }
+        
+        // Close warning
+        function closeWarning() {
+            document.getElementById('warningOverlay').style.display = 'none';
+        }
+        
+        // Send test results to Google Sheets
+        function sendTestResults(data) {
+            const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
+            
+            fetch(GOOGLE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'test_submission',
+                    data: data
+                })
+            })
+            .then(response => {
+                console.log('Test data sent to Google Sheets');
+            })
+            .catch(error => {
+                console.error('Error sending test data:', error);
+            });
+        }
+        
+        // Disable text selection
+        document.onselectstart = function() {
+            return false;
+        };
+        
+        // Disable drag and drop
+        document.ondragstart = function() {
+            return false;
+        };
+        
+        // Console warning
+        console.log('%cSTOP!', 'color: red; font-size: 50px; font-weight: bold;');
+        console.log('%cThis is a browser feature intended for developers. Do not paste or run any code here as it may compromise your test.', 'color: red; font-size: 16px;');
+    </script>
+    
+    <!--
+    GOOGLE APPS SCRIPT INTEGRATION:
+    
+    Add this to your Google Apps Script for test submission:
+    
+    function doPost(e) {
+        try {
+            const data = JSON.parse(e.postData.contents);
+            
+            if (data.action === 'test_submission') {
+                const spreadsheet = SpreadsheetApp.openById('YOUR_SPREADSHEET_ID');
+                const sheet = spreadsheet.getSheetByName('TestResults');
+                
+                sheet.appendRow([
+                    new Date(),
+                    data.data.studentName,
+                    data.data.studentEmail,
+                    data.data.testStartTime,
+                    data.data.testEndTime,
+                    data.data.timeSpent,
+                    JSON.stringify(data.data.answers),
+                    data.data.score,
+                    data.data.totalQuestions,
+                    data.data.warningCount
+                ]);
+                
+                // Send result email
+                sendResultEmail(data.data);
+            }
+            
+            return ContentService.createTextOutput('Success');
+        } catch (error) {
+            return ContentService.createTextOutput('Error: ' + error.toString());
+        }
+    }
+    
+    function sendResultEmail(testData) {
+        const subject = 'EduChamp Test Submitted Successfully';
+        const body = `
+            Dear ${testData.studentName},
+            
+            Your EduChamp test has been submitted successfully!
+            
+            Test Summary:
+            • Score: ${testData.score}/${testData.totalQuestions}
+            • Percentage: ${((testData.score/testData.totalQuestions)*100).toFixed(1)}%
+            • Time Spent: ${Math.floor(testData.timeSpent/60)} minutes
+            • Submission Time: ${testData.testEndTime}
+            
+            Results will be announced on August 20, 2025.
+            
+            Thank you for participating in EduChamp!
+            
+            Best regards,
+            Team EduChamp
+        `;
+        
+        GmailApp.sendEmail(testData.studentEmail, subject, body);
+    }
+    -->
+</body>
+</html>
